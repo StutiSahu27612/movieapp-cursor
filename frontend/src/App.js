@@ -60,7 +60,7 @@ function App() {
 
   const handleUpdateMovie = async (id, movieData) => {
     try {
-      await movieService.updateMovie(id, movieData);
+      await movieService.updateMovie(Number(id), movieData);
       await loadMovies();
       setShowForm(false);
       setEditingMovie(null);

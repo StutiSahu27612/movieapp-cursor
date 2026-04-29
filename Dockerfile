@@ -3,9 +3,9 @@ FROM maven:3.9.9-eclipse-temurin-17 AS builder
 
 WORKDIR /app
 
-# Copy project files
-COPY pom.xml .
-COPY src ./src
+# Copy backend (Maven module)
+COPY backend/pom.xml .
+COPY backend/src ./src
 
 # Build the application
 RUN mvn clean package -DskipTests && \

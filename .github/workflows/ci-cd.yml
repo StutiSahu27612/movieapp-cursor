@@ -26,6 +26,7 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
         cache: maven
+        cache-dependency-path: backend/pom.xml
 
     - name: Run Trivy vulnerability scanner and check
       uses: aquasecurity/trivy-action@master
@@ -47,15 +48,19 @@ jobs:
         retention-days: 30
 
     - name: Build with Maven
+      working-directory: backend
       run: mvn clean compile
 
     - name: Run tests
+      working-directory: backend
       run: mvn test
 
     - name: Generate coverage report
+      working-directory: backend
       run: mvn jacoco:report
 
     - name: Build JAR
+      working-directory: backend
       run: mvn package -DskipTests
 
   deploy:
@@ -79,8 +84,10 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
         cache: maven
+        cache-dependency-path: backend/pom.xml
 
     - name: Build application
+      working-directory: backend
       run: mvn clean package -DskipTests
 
     - name: Authenticate to Google Cloud
@@ -138,3 +145,6 @@ jobs:
       run: |
         export USE_GKE_GCLOUD_AUTH_PLUGIN=True
         kubectl apply -f k8s/
+
+
+    

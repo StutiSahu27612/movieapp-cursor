@@ -1,72 +1,57 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8081/api/movies';
+// Browser calls the API directly (no CRA proxy). CORS is enabled in the Spring app (CorsConfig).
+// Override for other hosts: REACT_APP_API_BASE_URL=https://api.example.com/api/movies
+const rawBase = process.env.REACT_APP_API_BASE_URL?.trim();
+const API_ROOT = rawBase
+  ? rawBase.replace(/\/$/, '')
+  : 'http://localhost:8081/api/movies';
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
+function segment(id) {
+  return encodeURIComponent(String(id));
+}
+
+function url(path) {
+  if (path.startsWith('/')) {
+    return `${API_ROOT}${path}`;
+  }
+  return `${API_ROOT}/${path}`;
+}
+
 export const movieService = {
-  // Health check
   checkHealth: async () => {
-    try {
-      const response = await api.get('/health');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(url('/health'));
+    return response.data;
   },
 
-  // Get all movies
   getAllMovies: async () => {
-    try {
-      const response = await api.get('/');
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(API_ROOT);
+    return response.data;
   },
 
-  // Get movie by ID
   getMovieById: async (id) => {
-    try {
-      const response = await api.get(`/${id}`);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.get(url(`/${segment(id)}`));
+    return response.data;
   },
 
-  // Create movie
   createMovie: async (movie) => {
-    try {
-      const response = await api.post('/', movie);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.post(API_ROOT, movie);
+    return response.data;
   },
 
-  // Update movie
   updateMovie: async (id, movie) => {
-    try {
-      const response = await api.put(`/${id}`, movie);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await api.put(url(`/${segment(id)}`), movie);
+    return response.data;
   },
 
-  // Delete movie
   deleteMovie: async (id) => {
-    try {
-      await api.delete(`/${id}`);
-    } catch (error) {
-      throw error;
-    }
+    await api.delete(url(`/${segment(id)}`));
   },
 };
 
